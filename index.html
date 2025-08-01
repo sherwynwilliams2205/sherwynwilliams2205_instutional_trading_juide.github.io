@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Institutional Trader's Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* bg-gray-50 */
+            color: #111827; /* text-gray-900 */
+        }
+        .flowchart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            padding: 2rem;
+            overflow-x: auto;
+        }
+        .phase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+        }
+        .phase-title {
+            background-color: #e5e7eb; /* bg-gray-200 */
+            color: #1f2937; /* text-gray-800 */
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            border: 1px solid #d1d5db; /* border-gray-300 */
+            text-align: center;
+        }
+        .nodes-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            position: relative;
+        }
+        .node {
+            background-color: #ffffff; /* white */
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb; /* border-gray-200 */
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            min-width: 200px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
+        }
+        .node:hover {
+            transform: translateY(-5px);
+            border-color: #d1d5db; /* border-gray-300 */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.07);
+        }
+        .node.completed {
+            background-color: #cffafe; /* bg-cyan-100 */
+            border-color: #a5f3fc; /* border-cyan-200 */
+        }
+        .node.in-progress {
+            background-color: #ede9fe; /* bg-violet-100 */
+            border-color: #ddd6fe; /* border-violet-200 */
+        }
+        .node-title {
+            font-weight: 600;
+            color: #111827; /* text-gray-900 */
+        }
+        .node-subtitle {
+            font-size: 0.875rem;
+            color: #4b5563; /* text-gray-600 */
+        }
+        .connector {
+            width: 2px;
+            height: 2rem;
+            background-color: #d1d5db; /* bg-gray-300 */
+        }
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(107, 114, 128, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+            padding: 1rem;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background-color: #ffffff;
+            padding: 1.5rem 2rem;
+            border-radius: 0.75rem;
+            width: 95%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            transform: scale(0.95);
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .modal-close:hover {
+            color: #111827;
+        }
+        .modal-body h3 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1f2937;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .modal-body p, .modal-body li {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+        .modal-body ul {
+            list-style-position: inside;
+            padding-left: 0.5rem;
+        }
+        .modal-body strong {
+            font-weight: 600;
+            color: #111827;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flowchart-container">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">The Institutional Trader's Journey</h1>
+        <p class="text-gray-600 mb-8 max-w-2xl text-center">This is your strategic map. Click any node to get a detailed briefing on that topic.</p>
+
+        <!-- Phases and Nodes -->
+        <div class="phase">
+            <div class="phase-title">Phase 1: The Foundation (✓ Completed)</div>
+            <div class="nodes-container">
+                <div class="node completed" data-topic="1.1"><div class="node-title">Discipline & Process</div><div class="node-subtitle">Your Battle Rhythm</div></div>
+                <div class="node completed" data-topic="1.2"><div class="node-title">Institutional Mindset</div><div class="node-subtitle">Process Over Outcome</div></div>
+            </div>
+        </div>
+        <div class="connector"></div>
+        <div class="phase">
+            <div class="phase-title">Phase 2: Core Execution Model (✓ Completed)</div>
+            <div class="nodes-container">
+                <div class="node completed" data-topic="2.1"><div class="node-title">Market Structure</div><div class="node-subtitle">The Map</div></div>
+                <div class="node completed" data-topic="2.2"><div class="node-title">Supply & Demand</div><div class="node-subtitle">The Zones</div></div>
+                <div class="node completed" data-topic="2.3"><div class="node-title">Entry Confirmation</div><div class="node-subtitle">The Trigger</div></div>
+                <div class="node completed" data-topic="2.4"><div class="node-title">Trade Management</div><div class="node-subtitle">Getting Paid</div></div>
+            </div>
+        </div>
+        <div class="connector"></div>
+        <div class="phase">
+            <div class="phase-title">Phase 3: Advanced Dynamics (In Progress)</div>
+            <div class="nodes-container">
+                <div class="node in-progress" data-topic="3.1"><div class="node-title">Liquidity Concepts</div><div class="node-subtitle">The Fuel</div></div>
+                <div class="node" data-topic="3.2"><div class="node-title">Price Delivery & Imbalances</div><div class="node-subtitle">The Voids & Magnets</div></div>
+            </div>
+        </div>
+        <div class="connector"></div>
+        <div class="phase">
+            <div class="phase-title">Phase 4: Professional Operations</div>
+            <div class="nodes-container">
+                <div class="node" data-topic="4.1"><div class="node-title">Advanced Risk Management</div><div class="node-subtitle">The Business Side</div></div>
+                <div class="node" data-topic="4.2"><div class="node-title">Building a Trading Plan</div><div class="node-subtitle">Your Constitution</div></div>
+                <div class="node" data-topic="4.3"><div class="node-title">Journaling & Review</div><div class="node-subtitle">Finding Your Edge</div></div>
+            </div>
+        </div>
+        <div class="connector"></div>
+        <div class="phase">
+            <div class="phase-title">Phase 5: The Macro Edge</div>
+            <div class="nodes-container">
+                <div class="node" data-topic="5.1"><div class="node-title">Intermarket Analysis</div><div class="node-subtitle">The Global Tides</div></div>
+                <div class="node" data-topic="5.2"><div class="node-title">Data Synthesis</div><div class="node-subtitle">The Final Layer</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title" class="modal-title"></h2>
+                <button id="modal-close" class="modal-close">&times;</button>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const content = {
+            "1.1": {
+                title: "Discipline & Process",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Consistency:</strong> Your daily routine must be non-negotiable.</li>
+                        <li><strong>Objectivity:</strong> The process removes emotion from decision-making.</li>
+                        <li><strong>Preparation:</strong> Professional trading is 90% preparation, 10% execution.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>The retail trader wakes up, looks at the market, and asks, "What can I trade today?" They hunt for action based on news, tips, or gut feelings. Their approach is reactive and emotionally driven.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>We do not 'hunt' for trades. We have a systematic, repeatable process of analysis that we follow every single day. This 'battle rhythm' ensures we are always prepared, have a clear market thesis, and are never surprised. We know what we are looking for before the market even opens. This process is our primary defense against psychological biases.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Write down a simple, 5-step pre-market checklist. It could include: 1. Review overnight news. 2. Mark key HTF levels. 3. Check economic calendar. 4. Review FII/DII & OI data. 5. Formulate a bullish and bearish thesis for the day. Stick to this for two weeks without deviation.</p>
+                `
+            },
+            "1.2": {
+                title: "The Institutional Mindset",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Probabilities, Not Certainties:</strong> Every trade is a calculated bet, not a sure thing.</li>
+                        <li><strong>Process Over Outcome:</strong> A good process can lead to a losing trade. A bad process can lead to a winning trade. We only focus on the quality of the process.</li>
+                        <li><strong>Capital Preservation:</strong> The #1 rule is not losing money. The #2 rule is not forgetting rule #1.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders are emotionally attached to every trade. A win brings euphoria; a loss brings despair. They focus on their P&L, which dictates their emotional state and their next decision.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>A trade is simply a business transaction with an uncertain outcome. It is one of a thousand to come. We are emotionally detached. Our focus is on flawless execution of a positive expectancy model over a large sample size. We are risk managers first, speculators second.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>For your next 10 paper trades, hide your P&L. After closing each trade, write down one sentence justifying the entry based on your plan and one sentence grading your execution from A to F. The outcome is irrelevant; only the quality of execution matters.</p>
+                `
+            },
+            "2.1": {
+                title: "Market Structure (The Map)",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Trend Confirmation (BoS):</strong> A break of a swing high in an uptrend or swing low in a downtrend confirms the trend is continuing.</li>
+                        <li><strong>Trend Weakness (CHoCH):</strong> A break of the last swing low in an uptrend (or high in a downtrend) is the first warning sign of a potential reversal.</li>
+                        <li><strong>Swing Points:</strong> Identifying valid swing highs and lows is the foundation of reading the map.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders draw simple trendlines. When the line breaks, they assume the trend is over, often getting trapped in a liquidity grab.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>We read the sequence of swing highs and lows. The market is in an uptrend if it's making Higher Highs (HH) and Higher Lows (HL). The trend is confirmed with a Break of Structure (BoS). We don't get shaken out by a simple trendline break; we watch for a definitive Change of Character (CHoCH) to signal a potential shift in control.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Take a clean 1-hour chart of Nifty. Go back one month and map out every single HH, HL, LH, LL. Then, label every BoS and CHoCH you can find. This is your footwork. Drill it relentlessly.</p>
+                `
+            },
+            "2.2": {
+                title: "Supply & Demand (The Zones)",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Origin of the Move:</strong> A zone is defined by the last opposing candle(s) before a strong, imbalanced move.</li>
+                        <li><strong>Strength of the Zone:</strong> The best zones lead to a Break of Structure (BoS).</li>
+                        <li><strong>Imbalance:</strong> The faster price leaves a zone, the more powerful the imbalance and the stronger the zone.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail sees horizontal lines of support and resistance. They treat these as magical barriers that price should respect.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>We see zones where large orders were injected, creating a significant imbalance. A Demand Zone is where buying pressure overwhelmed selling pressure. A Supply Zone is the opposite. We don't trade lines; we trade these footprints of institutional activity, expecting a reaction when price returns to 'mitigate' or re-test these zones.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>On your market structure map, identify and draw rectangles around the key Supply and Demand zones that led to a BoS. Extend them to the right. These are your high-probability Points of Interest (POIs).</p>
+                `
+            },
+            "2.3": {
+                title: "Entry Confirmation (The Trigger)",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>HTF to LTF:</strong> We use the Higher Timeframe (e.g., 1H) for our thesis and the Lower Timeframe (e.g., 3-5m) for our entry.</li>
+                        <li><strong>Wait for the Shift:</strong> Don't enter just because price hits a zone. Wait for the LTF structure to shift in your favor (CHoCH).</li>
+                        <li><strong>Risk Refinement:</strong> This method allows for a much tighter stop-loss, dramatically improving your Risk:Reward ratio.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>A retail trader places a limit order in their support zone and hopes it holds. Or they see a green candle and jump in, fearing they'll miss the move.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>When price enters our HTF Point of Interest, we become observers on the LTF. The pullback will look like a downtrend on the 5-min chart. We wait patiently for that 5-min trend to break (CHoCH), signaling that the HTF buyers are now in control. We then enter on the subsequent pullback, joining the confirmed strength.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Find a past example where price reacted strongly from one of your HTF zones. Go to the 5-min chart and forensically identify the LTF CHoCH and the small entry zone that was created. This would have been your refined entry.</p>
+                `
+            },
+            "2.4": {
+                title: "Trade Management (Getting Paid)",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Pre-defined Targets:</strong> Your targets are set before you enter, based on opposing structure.</li>
+                        <li><strong>Scaling Out:</strong> Taking partial profits (e.g., at 2R) reduces risk and secures gains.</li>
+                        <li><strong>De-risking:</strong> Moving your stop-loss to breakeven after taking partial profits is a non-negotiable rule.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders exit based on fear (closing too early) or greed (never taking profit and letting a winner turn into a loser). They have no exit plan.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>An exit is a planned maneuver, not an emotional reaction. We take what the market gives us at logical points. The highest probability target is the next opposing liquidity zone. We 'pay ourselves' by scaling out, which removes psychological pressure and allows us to hold a risk-free runner for a larger move. This is business.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>For your next hypothetical trade setup, define your entry, stop-loss, a TP1 at 2R, and a final TP at the next major opposing HTF zone. Write down the exact management plan: "If TP1 is hit, sell 50% and move SL to breakeven."</p>
+                `
+            },
+            "3.1": {
+                title: "Liquidity Concepts (The Fuel)",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Liquidity Pools:</strong> Stop-losses cluster above highs ($BSL) and below lows ($SSL).</li>
+                        <li><strong>Obvious Patterns are Traps:</strong> Clean highs/lows are not strength; they are targets for the algorithm.</li>
+                        <li><strong>The Sweep:</strong> Price often punches through a level to grab liquidity before the real move. This 'sweep' is a powerful entry signal.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>A perfect double top is strong resistance. A clean trendline is strong support. They place their stops in the most 'logical' and obvious places.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>Those 'logical' places are the fuel. The market is an auction, and its purpose is to facilitate trade by seeking liquidity. Algorithms are designed to run to these pools of stops. We learn to see the chart as a map of money. We don't trade the obvious pattern; we wait for the liquidity below/above the pattern to be swept, and then we join the move.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Go to your chart and find an area with clean, equal lows. Watch how price eventually trades below it to grab the sell-side liquidity ($SSL) before reversing. Understand that you should not have been a buyer *at* those lows, but *after* the lows were taken.</p>
+                `
+            },
+            "3.2": {
+                title: "Price Delivery & Imbalances (FVG)",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Inefficiency:</strong> Strong, one-sided moves leave behind gaps in the market.</li>
+                        <li><strong>Magnet & Repellent:</strong> Price is often drawn back to fill these gaps (Fair Value Gaps - FVG).</li>
+                        <li><strong>Confluence:</strong> An FVG that overlaps with a Supply/Demand zone is a very high-probability area.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders see a big green candle and chase it (FOMO), buying at the worst possible price.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>We see the inefficiency left behind by that big candle. This Fair Value Gap (FVG) represents an imbalance that the market will likely want to 'rebalance' later. We can use these FVGs as targets or as high-probability entry zones when price returns to fill them, especially if they align with our other structural concepts. It helps us understand the 'why' behind a pullback.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Look for a recent strong move on the 1-hour chart. Identify the large candles that make up the move. Can you spot the 3-candle sequence that forms a Fair Value Gap? Mark it out. Notice how price often comes back to test or fill that area in the future.</p>
+                `
+            },
+            "4.1": {
+                title: "Advanced Risk Management",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Position Sizing:</strong> The amount of capital you deploy is as important as your entry.</li>
+                        <li><strong>Fixed Fractional Sizing:</strong> Risking a consistent percentage (e.g., 1%) of your account per trade ensures survival.</li>
+                        <li><strong>Risk:Reward Ratio:</strong> Only take trades where the potential reward is a multiple of your risk (e.g., >2R).</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders think in terms of lots or shares. They buy '1 lot' or '100 shares' regardless of the setup, meaning their monetary risk is different on every single trade.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>We think in terms of risk units ('R'). Our first question is, "How much of my account am I willing to lose if this trade is wrong?" We then calculate our position size based on that monetary risk and the stop-loss distance. This ensures that a losing streak doesn't wipe us out and that our winners meaningfully outperform our losers.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Take a hypothetical account size (e.g., ₹10,00,000) and a risk parameter (1%). For a trade setup with a 50-point stop-loss on Nifty Futures, calculate the exact number of lots you should trade. (\\\`(Account * Risk %) / (Stop Loss * Lot Size)\\\`).</p>
+                `
+            },
+            "4.2": {
+                title: "Building a Trading Plan",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Clarity:</strong> Your plan must be written and unambiguous.</li>
+                        <li><strong>Comprehensiveness:</strong> It should cover everything from your pre-market routine to your review process.</li>
+                        <li><strong>Accountability:</strong> The plan is your boss. It holds you accountable and removes subjective decision-making in the heat of the moment.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>The trader's 'plan' is in their head. It changes based on mood, recent results, and market volatility.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>A trading desk operates based on a strict, formal mandate. Our personal trading plan is our mandate. It is a formal business document that defines our edge. It details: what markets we trade, what timeframes, what specific setups we look for (e.g., '1H S&D zone with 5m CHoCH confirmation'), our risk management rules, and our trade management protocol. If a setup doesn't fit the plan, we don't take it. Period.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Create a one-page draft of your trading plan. Use bullet points. Define your 'A+' setup using the concepts we've learned. What does it look like? What conditions must be met? This is the start of your professional rulebook.</p>
+                `
+            },
+            "4.3": {
+                title: "Journaling & Review",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Execution, Not Outcome:</strong> The journal's primary purpose is to track how well you followed your plan.</li>
+                        <li><strong>Pattern Recognition:</strong> It helps you identify your most profitable setups and your most common mistakes.</li>
+                        <li><strong>Data-Driven Improvement:</strong> Your journal provides the hard data needed to make logical adjustments to your plan.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>A retail trader might track their P&L in a spreadsheet. They focus on what they won or lost, not why.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>Every trade on a professional desk is logged and reviewed. Our journal is a detailed logbook. For each trade, we screenshot the setup, note our thesis, and grade our execution. Weekly, we review this data to answer key questions: Am I following my plan? Where am I making mistakes? Does my edge still hold true in the current market? This feedback loop is critical for long-term survival and growth.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Create a simple journal template with these columns: Date, Asset, Long/Short, Reason for Entry (Setup), Execution Grade (A-F), Outcome (R-multiple, e.g., +2R, -1R), and a notes section for what you could have done better. Log your next 20 trades this way.</p>
+                `
+            },
+            "5.1": {
+                title: "Intermarket Analysis",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Risk-On / Risk-Off:</strong> Understand what global conditions favor money flowing into or out of equities.</li>
+                        <li><strong>US Dollar (DXY):</strong> A strong dollar often puts pressure on emerging markets like India.</li>
+                        <li><strong>Bond Yields:</strong> Rising yields can make equities less attractive, signaling potential headwinds.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders focus only on their local market. They are blind to the global tides that are actually moving their boat.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>Capital flows globally. We are always aware of the broader macro environment. Before analyzing Nifty, we look at the DXY, US yields, and major US indices. This gives us a sense of the overall 'risk appetite' in the world. If global markets are in 'risk-off' mode, we will be much more cautious with our long positions, regardless of how good the local setup looks. This is about trading with the wind at your back.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>For one week, start your day by looking at a chart of the DXY (US Dollar Index) before you look at Nifty. Write down one sentence: "The dollar is strong/weak today, which may act as a headwind/tailwind for Indian equities."</p>
+                `
+            },
+            "5.2": {
+                title: "Data Synthesis",
+                body: `
+                    <h3>Points to Focus On:</h3>
+                    <ul>
+                        <li><strong>Confluence:</strong> The power of a setup increases exponentially when multiple, non-correlated factors align.</li>
+                        <li><strong>Building a Thesis:</strong> Weaving together structure, liquidity, and data into a coherent story for why the market should move.</li>
+                        <li><strong>Conviction:</strong> This synthesis is what gives us the conviction to act decisively when our setup appears.</li>
+                    </ul>
+                    <h3>The Retail Narrative:</h3>
+                    <p>Retail traders look at data points in isolation. "FIIs are buying." "There is a call wall here." They don't connect the dots.</p>
+                    <h3>The Institutional Read:</h3>
+                    <p>This is the final layer where everything comes together. We don't just see a Demand Zone. We see a Demand Zone that swept liquidity, which aligns with FIIs being net buyers, and where the OI data shows put writers defending the level. All these pieces of evidence point in the same direction. This confluence of factors creates an A+ setup and gives us the high level of conviction needed to risk capital.</p>
+                    <h3>Actionable Assignment:</h3>
+                    <p>Find a recent major turning point in the market. Go back and build the full institutional case for it. Write it out: "The market was at a key HTF demand zone (Structure). It had just swept the previous week's low (Liquidity). FII data showed they were buying the dip (Flows). OI data showed a major put wall (Positioning). This was a high-probability long."</p>
+                `
+            }
+        };
+
+        const nodes = document.querySelectorAll('.node');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+
+        nodes.forEach(node => {
+            node.addEventListener('click', () => {
+                const topicId = node.getAttribute('data-topic');
+                const topicContent = content[topicId];
+
+                if (topicContent) {
+                    modalTitle.textContent = topicContent.title;
+                    modalBody.innerHTML = topicContent.body;
+                    modal.classList.add('active');
+                }
+            });
+        });
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        modalClose.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                closeModal();
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") {
+                closeModal();
+            }
+        });
+
+    </script>
+</body>
+</html>
